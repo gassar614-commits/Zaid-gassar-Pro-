@@ -1,0 +1,19 @@
+{
+  "name": "إدارة مشروع مياه عزلة بيت نصر",
+  "short_name": "مشروع المياه",
+  "description": "نظام إدارة مشروع مياه الشرب المجتمعي - عزلة بيت نصر",
+  "start_url": "./water_project_prototype.html",
+  "display": "standalone",
+  "background_color": "#f6f9fc",
+  "theme_color": "#074c6b",
+  "dir": "rtl",
+  "lang": "ar",
+  "icons": [
+    {
+      "src": "./app_icon_512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

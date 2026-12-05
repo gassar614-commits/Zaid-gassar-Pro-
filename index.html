@@ -1,0 +1,1486 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>إدارة مشروع مياه عزلة بيت نصر</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./app_icon_512.png" />
+  <link rel="apple-touch-icon" href="./app_icon_512.png" />
+  <meta name="theme-color" content="#074c6b" />
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+  <style>
+    :root {
+      --bg: #eef3f8;
+      --phone-bg: #f6f9fc;
+      --card: #ffffff;
+      --primary: #0b6e99;
+      --primary-dark: #074c6b;
+      --primary-light: #e3f2f9;
+      --accent: #0ea5a4;
+      --text: #14222e;
+      --muted: #5c7080;
+      --border: #dde6ee;
+      --success: #15803d;
+      --success-bg: #dcfce7;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --radius: 14px;
+      --shadow: 0 6px 18px rgba(15, 35, 55, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 440px;
+      background: var(--phone-bg);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      box-shadow: 0 12px 36px rgba(10, 30, 50, 0.12);
+    }
+
+    /* Top Header */
+    .topbar {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #fff;
+      padding: 14px 16px 12px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .topbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .app-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1.5px solid rgba(255, 255, 255, 0.7);
+      background: #fff;
+      flex-shrink: 0;
+    }
+
+    .app-title {
+      font-size: 15.5px;
+      font-weight: 700;
+      margin: 0;
+      line-height: 1.3;
+    }
+
+    .app-subtitle {
+      font-size: 11px;
+      opacity: 0.88;
+      margin-top: 2px;
+    }
+
+    .role-badge {
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      color: #fff;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    /* Quick Screen Strip */
+    .screen-strip {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 10px 12px 4px;
+      scrollbar-width: none;
+    }
+    .screen-strip::-webkit-scrollbar { display: none; }
+
+    .chip {
+      border: 1px solid rgba(255,255,255,0.28);
+      background: rgba(255,255,255,0.12);
+      color: #fff;
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .chip.active {
+      background: #fff;
+      color: var(--primary-dark);
+      font-weight: 700;
+    }
+
+    /* Main Content */
+    .content {
+      flex: 1;
+      padding: 14px 14px 86px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .screen {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 700;
+      margin: 0 0 10px;
+      color: var(--primary-dark);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .kpi {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .kpi-label {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .kpi-val {
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .kpi-sub {
+      font-size: 11px;
+      color: var(--primary);
+      margin-top: 3px;
+    }
+
+    /* Quick Actions */
+    .quick-actions {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .qa-btn {
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      border: 1px solid #bde0f0;
+      border-radius: 12px;
+      padding: 10px 6px;
+      font-size: 12px;
+      font-weight: 700;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    /* Forms & Inputs */
+    .form-group {
+      margin-bottom: 10px;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd7e2;
+      border-radius: 10px;
+      font-size: 14px;
+      font-family: inherit;
+      background: #fff;
+      color: var(--text);
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 11px 14px;
+      border: none;
+      border-radius: 11px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-secondary {
+      background: var(--primary-light);
+      color: var(--primary-dark);
+    }
+
+    .btn-excel {
+      background: #15803d;
+      color: #fff;
+    }
+
+    .btn-excel-outline {
+      background: #dcfce7;
+      color: #15803d;
+      border: 1px solid #86efac;
+    }
+
+    .btn-danger {
+      background: var(--danger-bg);
+      color: var(--danger);
+    }
+
+    /* List Items */
+    .item-box {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px;
+      margin-bottom: 8px;
+      background: #fcfdfe;
+    }
+
+    .item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 5px;
+    }
+
+    .item-name {
+      font-weight: 700;
+      font-size: 13.5px;
+    }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .badge-ok { background: var(--success-bg); color: var(--success); }
+    .badge-warn { background: var(--warn-bg); color: var(--warn); }
+    .badge-bad { background: var(--danger-bg); color: var(--danger); }
+
+    .meta-line {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .phone-link {
+      color: var(--primary-dark);
+      text-decoration: none;
+      font-weight: 700;
+      direction: ltr;
+      display: inline-block;
+    }
+
+    .share-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .btn-share-wa {
+      background: #dcfce7;
+      color: #166534;
+      border: 1px solid #86efac;
+      padding: 7px 10px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .btn-share-sms {
+      background: #e0f2fe;
+      color: #075985;
+      border: 1px solid #7dd3fc;
+      padding: 7px 10px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .calc-box {
+      background: var(--primary-light);
+      border-radius: 11px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      font-size: 12.5px;
+      line-height: 1.6;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 76px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #132230;
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      opacity: 0;
+      pointer-events: none;
+      transition: 0.25s;
+      z-index: 50;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 440px;
+      background: #fff;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      padding: 6px 2px 8px;
+      z-index: 25;
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      font-size: 10px;
+      color: var(--muted);
+      cursor: pointer;
+      padding: 3px 0;
+      font-family: inherit;
+    }
+
+    .nav-btn.active {
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .nav-icon {
+      font-size: 15px;
+      line-height: 1;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="topbar-row">
+        <div class="brand-wrap">
+          <img src="./app_icon_512.png" alt="شعار مشروع المياه" class="app-logo" onerror="this.style.display='none'" />
+          <div>
+            <h1 class="app-title">مشروع مياه عزلة بيت نصر</h1>
+            <div class="app-subtitle" id="projectNameSub">نظام الإدارة الميدانية والتحصيل</div>
+          </div>
+        </div>
+        <div class="role-badge" id="currentRoleBadge">مشرف / إدارة</div>
+      </div>
+
+      <div class="screen-strip" id="screenChips">
+        <button class="chip active" data-screen="home">الرئيسية</button>
+        <button class="chip" data-screen="meters">العدادات</button>
+        <button class="chip" data-screen="billing">الفواتير</button>
+        <button class="chip" data-screen="ops">التشغيل</button>
+        <button class="chip" data-screen="tickets">البلاغات</button>
+        <button class="chip" data-screen="admin">الإدارة</button>
+      </div>
+    </header>
+
+    <main class="content">
+      <!-- 1. الرئيسية -->
+      <section class="screen active" id="screen-home">
+        <div class="kpi-grid">
+          <div class="kpi">
+            <div class="kpi-label">المشتركون النشطون</div>
+            <div class="kpi-val" id="kpiSubscribers">0</div>
+            <div class="kpi-sub">عدادات مسجلة في النظام</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">إجمالي الاستهلاك</div>
+            <div class="kpi-val" id="kpiConsumption">0 م³</div>
+            <div class="kpi-sub" id="kpiPumpedSub">المضخّخ: 0 م³</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">نسبة التحصيل</div>
+            <div class="kpi-val" id="kpiCollectionRate">0%</div>
+            <div class="kpi-sub" id="kpiArrearsSub">متأخرات: 0</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">البلاغات المفتوحة</div>
+            <div class="kpi-val" id="kpiOpenTickets">0</div>
+            <div class="kpi-sub" id="kpiLossSub">نسبة الفاقد: 0%</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">إجراءات سريعة</div>
+          <div class="quick-actions">
+            <button class="qa-btn" onclick="goScreen('meters')">+ إدخال قراءة</button>
+            <button class="qa-btn" onclick="goScreen('billing')">تسجيل دفعة</button>
+            <button class="qa-btn" onclick="goScreen('tickets')">+ إضافة بلاغ</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">ملخص الوضع التشغيلي والمالي</div>
+          <div class="meta-line" id="homeSummaryText">جاري تحميل البيانات...</div>
+        </div>
+      </section>
+
+      <!-- 2. المشتركون والعدادات -->
+      <section class="screen" id="screen-meters">
+        <div class="card">
+          <div class="card-title">تسجيل قراءة عداد جديدة</div>
+          <div class="form-group">
+            <label>اختر المشترك / العداد</label>
+            <select id="meterSelect" onchange="updateReadingPreview()"></select>
+          </div>
+          <div class="row-2">
+            <div class="form-group">
+              <label>القراءة السابقة (م³)</label>
+              <input type="number" id="prevReadingInput" readonly />
+            </div>
+            <div class="form-group">
+              <label>القراءة الحالية (م³)</label>
+              <input type="number" id="currReadingInput" oninput="updateReadingPreview()" placeholder="أدخل القراءة" />
+            </div>
+          </div>
+          <div class="calc-box" id="readingPreviewBox">
+            الاستهلاك المحسوب: <strong>0 م³</strong> | الفاتورة التقديرية: <strong>0</strong>
+          </div>
+          <button class="btn btn-primary" onclick="saveReading()">حفظ القراءة وإصدار الفاتورة</button>
+        </div>
+
+        <div class="card">
+          <div class="card-title">قائمة المشتركين والعدادات</div>
+          <div class="form-group">
+            <input type="text" id="meterSearch" oninput="renderMeters()" placeholder="ابحث بالاسم، رقم العداد، الهاتف، أو القطاع..." />
+          </div>
+          <div id="metersList"></div>
+        </div>
+      </section>
+
+      <!-- 3. الفواتير والتحصيل -->
+      <section class="screen" id="screen-billing">
+        <div class="card">
+          <div class="card-title">تسجيل دفعة مالية</div>
+          <div class="form-group">
+            <label>اختر المشترك</label>
+            <select id="billSubscriberSelect" onchange="updateBillPreview()"></select>
+          </div>
+          <div class="calc-box" id="billDueInfo">الرصيد المستحق الحالي: <strong>0</strong></div>
+          <div class="form-group">
+            <label>المبلغ المدفوع</label>
+            <input type="number" id="paidAmountInput" placeholder="أدخل المبلغ المسدد" />
+          </div>
+          <button class="btn btn-primary" onclick="recordPayment()">تأكيد تسجيل الدفعة</button>
+        </div>
+
+        <div class="card">
+          <div class="card-title">سجل الفواتير وحالة السداد</div>
+          <div id="billingList"></div>
+        </div>
+      </section>
+
+      <!-- 4. التشغيل والرقابة -->
+      <section class="screen" id="screen-ops">
+        <div class="card">
+          <div class="card-title">تسجيل فترة ضخ ومراقبة الفاقد</div>
+          <div class="row-2">
+            <div class="form-group">
+              <label>القطاع / الخط</label>
+              <input type="text" id="opSectorInput" placeholder="مثال: الخط الرئيسي" />
+            </div>
+            <div class="form-group">
+              <label>الكمية المضخّخة (م³)</label>
+              <input type="number" id="opPumpedInput" placeholder="مثال: 150" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label>ملاحظات التشغيل والرقابة</label>
+            <input type="text" id="opNotesInput" placeholder="حالة المضخة، ساعات التشغيل، أو ملاحظات الفاقد" />
+          </div>
+          <button class="btn btn-primary" onclick="addOperation()">إضافة سجل الضخ</button>
+        </div>
+
+        <div class="card">
+          <div class="card-title">مؤشر الرقابة على الفاقد</div>
+          <div class="calc-box" id="lossAnalysisBox"></div>
+          <div id="opsList"></div>
+        </div>
+      </section>
+
+      <!-- 5. البلاغات والصيانة -->
+      <section class="screen" id="screen-tickets">
+        <div class="card">
+          <div class="card-title">إضافة بلاغ مشترك جديد</div>
+          <div class="row-2">
+            <div class="form-group">
+              <label>المشترك أو العداد</label>
+              <input type="text" id="ticketSubInput" placeholder="الاسم أو رقم العداد" />
+            </div>
+            <div class="form-group">
+              <label>نوع البلاغ</label>
+              <select id="ticketTypeInput">
+                <option value="تسرب مياه">تسرب مياه</option>
+                <option value="ضعف أو انقطاع">ضعف أو انقطاع</option>
+                <option value="عطل عداد">عطل عداد</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>وصف البلاغ / ملاحظات الفني</label>
+            <input type="text" id="ticketDescInput" placeholder="تفاصيل الموقع أو المشكلة" />
+          </div>
+          <button class="btn btn-primary" onclick="addTicket()">إرسال البلاغ</button>
+        </div>
+
+        <div class="card">
+          <div class="card-title">متابعة البلاغات</div>
+          <div id="ticketsList"></div>
+        </div>
+      </section>
+
+      <!-- 6. الإدارة والصلاحيات -->
+      <section class="screen" id="screen-admin">
+        <div class="card">
+          <div class="card-title">الصلاحيات وإعدادات المشروع</div>
+          <div class="form-group">
+            <label>دور المستخدم الحالي</label>
+            <select id="roleSelect" onchange="changeRole()">
+              <option value="admin">مشرف / إدارة (صلاحيات كاملة)</option>
+              <option value="field">قارئ عداد / فني (إدخال قراءات وبلاغات)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>اسم المشروع</label>
+            <input type="text" id="projectNameInput" />
+          </div>
+          <div class="row-2">
+            <div class="form-group">
+              <label>سعر المتر المكعب (م³)</label>
+              <input type="number" id="tariffInput" />
+            </div>
+            <div class="form-group">
+              <label>العملة</label>
+              <input type="text" id="currencyInput" />
+            </div>
+          </div>
+          <button class="btn btn-primary" onclick="saveSettings()">حفظ الإعدادات</button>
+        </div>
+
+        <div class="card">
+          <div class="card-title">إضافة مشترك جديد</div>
+          <div class="row-2">
+            <div class="form-group">
+              <label>رقم العداد</label>
+              <input type="text" id="newMeterNo" placeholder="مثال: M-105" />
+            </div>
+            <div class="form-group">
+              <label>اسم المشترك</label>
+              <input type="text" id="newSubName" placeholder="الاسم الكامل" />
+            </div>
+          </div>
+          <div class="row-2">
+            <div class="form-group">
+              <label>رقم الهاتف</label>
+              <input type="tel" id="newSubPhone" placeholder="مثال: 777000000" />
+            </div>
+            <div class="form-group">
+              <label>القطاع / الحارة</label>
+              <input type="text" id="newSubSector" placeholder="مثال: الحارة الشمالية" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label>قراءة البداية (م³)</label>
+            <input type="number" id="newSubStartReading" value="0" />
+          </div>
+          <button class="btn btn-secondary" onclick="addSubscriber()">إضافة المشترك</button>
+        </div>
+
+        <div class="card">
+          <div class="card-title">استيراد وتصدير Excel (جداول المشتركين)</div>
+          <div class="meta-line" style="margin-bottom: 8px;">
+            يدعم استيراد جداول الإكسل الخاصة بالمشروع مباشرة، ويشمل عمود <strong>رقم الهاتف</strong> وجميع القراءات والمبالغ.
+          </div>
+          <div class="row-2" style="margin-bottom: 8px;">
+            <button class="btn btn-excel" onclick="triggerImportExcel()">📥 استيراد من Excel</button>
+            <button class="btn btn-excel-outline" onclick="exportExcel()">📤 تصدير إلى Excel</button>
+          </div>
+          <input type="file" id="importExcelInput" accept=".xlsx,.xls,.csv" style="display:none" onchange="importExcel(event)" />
+        </div>
+
+        <div class="card">
+          <div class="card-title">النسخ الاحتياطي الكامل (JSON)</div>
+          <div class="row-2" style="margin-bottom: 8px;">
+            <button class="btn btn-secondary" onclick="exportJson()">تصدير نسخة JSON</button>
+            <button class="btn btn-primary" onclick="triggerImportJson()">استيراد نسخة JSON</button>
+          </div>
+          <input type="file" id="importJsonInput" accept=".json,application/json" style="display:none" onchange="importJson(event)" />
+          <button class="btn btn-danger" onclick="resetDemoData()">استعادة البيانات الافتراضية</button>
+        </div>
+      </section>
+    </main>
+
+    <div class="toast" id="toast"></div>
+
+    <nav class="bottom-nav">
+      <button class="nav-btn active" data-screen="home" onclick="goScreen('home')">
+        <span class="nav-icon">🏠</span><span>الرئيسية</span>
+      </button>
+      <button class="nav-btn" data-screen="meters" onclick="goScreen('meters')">
+        <span class="nav-icon">💧</span><span>العدادات</span>
+      </button>
+      <button class="nav-btn" data-screen="billing" onclick="goScreen('billing')">
+        <span class="nav-icon">🧾</span><span>الفواتير</span>
+      </button>
+      <button class="nav-btn" data-screen="ops" onclick="goScreen('ops')">
+        <span class="nav-icon">⚙️</span><span>التشغيل</span>
+      </button>
+      <button class="nav-btn" data-screen="tickets" onclick="goScreen('tickets')">
+        <span class="nav-icon">🛠️</span><span>البلاغات</span>
+      </button>
+      <button class="nav-btn" data-screen="admin" onclick="goScreen('admin')">
+        <span class="nav-icon">👤</span><span>الإدارة</span>
+      </button>
+    </nav>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "water_project_prototype_v2";
+
+    const DEFAULT_STATE = {
+      role: "admin",
+      projectName: "مشروع مياه عزلة بيت نصر",
+      tariff: 300,
+      currency: "ريال",
+      subscribers: [
+        { id: "S1", meterNo: "M-101", name: "أحمد صالح", phone: "777111222", sector: "الخط الشرقي", prevReading: 120, currReading: 134, billed: 4200, paid: 4200, active: true },
+        { id: "S2", meterNo: "M-102", name: "فاطمة علي", phone: "777333444", sector: "الخط الشرقي", prevReading: 85, currReading: 97, billed: 3600, paid: 1800, active: true },
+        { id: "S3", meterNo: "M-103", name: "محمد حسن", phone: "777555666", sector: "الخط الغربي", prevReading: 210, currReading: 228, billed: 5400, paid: 0, active: true },
+        { id: "S4", meterNo: "M-104", name: "سعيد عبدالله", phone: "777888999", sector: "الخط الغربي", prevReading: 50, currReading: 58, billed: 2400, paid: 2400, active: true }
+      ],
+      operations: [
+        { id: "O1", date: "اليوم", sector: "الخط الشرقي", pumped: 45, notes: "ضخ منتظم لمدة 3 ساعات" },
+        { id: "O2", date: "أمس", sector: "الخط الغربي", pumped: 55, notes: "فحص الضغط والصمامات" }
+      ],
+      tickets: [
+        { id: "T1", sub: "M-102 - فاطمة علي", type: "تسرب مياه", desc: "تسرب بسيط قرب محبس العداد", status: "قيد المعالجة" },
+        { id: "T2", sub: "M-103 - محمد حسن", type: "ضعف أو انقطاع", desc: "ضعف تدفق خلال فترة المساء", status: "جديد" }
+      ]
+    };
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("water_project_prototype_v1");
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.subscribers)) {
+            parsed.subscribers = parsed.subscribers.map(s => ({ phone: "", ...s }));
+          }
+          return parsed;
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function goScreen(screenId) {
+      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+      document.getElementById("screen-" + screenId).classList.add("active");
+
+      document.querySelectorAll(".chip").forEach(c => {
+        c.classList.toggle("active", c.dataset.screen === screenId);
+      });
+
+      document.querySelectorAll(".nav-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.screen === screenId);
+      });
+
+      renderAll();
+    }
+
+    document.querySelectorAll(".chip").forEach(chip => {
+      chip.addEventListener("click", () => goScreen(chip.dataset.screen));
+    });
+
+    function getConsumption(s) {
+      return Math.max(0, Number(s.currReading) - Number(s.prevReading));
+    }
+
+    function getDue(s) {
+      return Math.max(0, Number(s.billed) - Number(s.paid));
+    }
+
+    function renderHome() {
+      const activeSubs = state.subscribers.filter(s => s.active);
+      const totalCons = state.subscribers.reduce((acc, s) => acc + getConsumption(s), 0);
+      const totalPumped = state.operations.reduce((acc, o) => acc + Number(o.pumped || 0), 0);
+      const totalBilled = state.subscribers.reduce((acc, s) => acc + Number(s.billed || 0), 0);
+      const totalPaid = state.subscribers.reduce((acc, s) => acc + Number(s.paid || 0), 0);
+      const totalDue = Math.max(0, totalBilled - totalPaid);
+      const rate = totalBilled > 0 ? Math.round((totalPaid / totalBilled) * 100) : 0;
+      const openTickets = state.tickets.filter(t => t.status !== "منجز").length;
+      const lossPct = totalPumped > 0 ? Math.max(0, Math.round(((totalPumped - totalCons) / totalPumped) * 100)) : 0;
+
+      document.getElementById("kpiSubscribers").textContent = activeSubs.length;
+      document.getElementById("kpiConsumption").textContent = totalCons + " م³";
+      document.getElementById("kpiPumpedSub").textContent = "المضخّخ: " + totalPumped + " م³";
+      document.getElementById("kpiCollectionRate").textContent = rate + "%";
+      document.getElementById("kpiArrearsSub").textContent = "متأخرات: " + totalDue.toLocaleString() + " " + state.currency;
+      document.getElementById("kpiOpenTickets").textContent = openTickets;
+      document.getElementById("kpiLossSub").textContent = "نسبة الفاقد: " + lossPct + "%";
+
+      document.getElementById("homeSummaryText").innerHTML =
+        `إجمالي الفواتير المصدرة: <strong>${totalBilled.toLocaleString()} ${state.currency}</strong>، ` +
+        `والمحصل الفعلي: <strong>${totalPaid.toLocaleString()} ${state.currency}</strong>. ` +
+        `تتم مقارنة إجمالي الكميات المضخّخة (${totalPumped} م³) باستهلاك المشتركين (${totalCons} م³) لمتابعة كفاءة الشبكة.`;
+    }
+
+    function populateSelects() {
+      const mSel = document.getElementById("meterSelect");
+      const bSel = document.getElementById("billSubscriberSelect");
+      const prevM = mSel.value;
+      const prevB = bSel.value;
+
+      mSel.innerHTML = state.subscribers.map(s =>
+        `<option value="${s.id}">${s.meterNo} — ${s.name} (${s.sector})</option>`
+      ).join("");
+
+      bSel.innerHTML = state.subscribers.map(s =>
+        `<option value="${s.id}">${s.name} (${s.meterNo}) — متبقي: ${getDue(s).toLocaleString()} ${state.currency}</option>`
+      ).join("");
+
+      if (prevM && state.subscribers.some(s => s.id === prevM)) mSel.value = prevM;
+      if (prevB && state.subscribers.some(s => s.id === prevB)) bSel.value = prevB;
+
+      updateReadingPreview();
+      updateBillPreview();
+    }
+
+    function updateReadingPreview() {
+      const id = document.getElementById("meterSelect").value;
+      const sub = state.subscribers.find(s => s.id === id);
+      if (!sub) return;
+      document.getElementById("prevReadingInput").value = sub.currReading;
+      const currVal = Number(document.getElementById("currReadingInput").value || sub.currReading);
+      const cons = Math.max(0, currVal - Number(sub.currReading));
+      const estBill = cons * Number(state.tariff);
+      document.getElementById("readingPreviewBox").innerHTML =
+        `الاستهلاك المحسوب: <strong>${cons} م³</strong> | الفاتورة الجديدة: <strong>${estBill.toLocaleString()} ${state.currency}</strong>`;
+    }
+
+    function saveReading() {
+      const id = document.getElementById("meterSelect").value;
+      const sub = state.subscribers.find(s => s.id === id);
+      const currInput = document.getElementById("currReadingInput");
+      const newCurr = Number(currInput.value);
+
+      if (!sub || isNaN(newCurr) || newCurr < Number(sub.currReading)) {
+        showToast("أدخل قراءة صحيحة أكبر من أو تساوي القراءة الحالية");
+        return;
+      }
+
+      const cons = newCurr - Number(sub.currReading);
+      const addedBill = cons * Number(state.tariff);
+      sub.prevReading = Number(sub.currReading);
+      sub.currReading = newCurr;
+      sub.billed = Number(sub.billed) + addedBill;
+
+      currInput.value = "";
+      saveState();
+      renderAll();
+      showToast("تم حفظ القراءة وتحديث الفاتورة");
+    }
+
+    function renderMeters() {
+      const q = (document.getElementById("meterSearch").value || "").trim().toLowerCase();
+      const filtered = state.subscribers.filter(s =>
+        s.name.toLowerCase().includes(q) ||
+        s.meterNo.toLowerCase().includes(q) ||
+        (s.phone || "").toLowerCase().includes(q) ||
+        s.sector.toLowerCase().includes(q)
+      );
+
+      document.getElementById("metersList").innerHTML = filtered.map(s => {
+        const cons = getConsumption(s);
+        const phoneHtml = s.phone
+          ? ` • الهاتف: <a class="phone-link" href="tel:${s.phone}">${s.phone}</a>`
+          : ` • الهاتف: <span style="opacity:0.7">غير مسجل</span>`;
+        return `
+          <div class="item-box">
+            <div class="item-top">
+              <span class="item-name">${s.name} (${s.meterNo})</span>
+              <span class="badge badge-ok">${s.sector}</span>
+            </div>
+            <div class="meta-line">
+              القراءة السابقة: <strong>${s.prevReading}</strong> • الحالية: <strong>${s.currReading}</strong> • الاستهلاك: <strong>${cons} م³</strong><br/>
+              القطاع: <strong>${s.sector}</strong>${phoneHtml}
+            </div>
+          </div>
+        `;
+      }).join("") || `<div class="meta-line">لا توجد نتائج مطابقة.</div>`;
+    }
+
+    function updateBillPreview() {
+      const id = document.getElementById("billSubscriberSelect").value;
+      const sub = state.subscribers.find(s => s.id === id);
+      if (!sub) return;
+      document.getElementById("billDueInfo").innerHTML =
+        `إجمالي الفواتير: <strong>${Number(sub.billed).toLocaleString()}</strong> | المسدد: <strong>${Number(sub.paid).toLocaleString()}</strong> | المتبقي: <strong>${getDue(sub).toLocaleString()} ${state.currency}</strong>`;
+    }
+
+    function recordPayment() {
+      if (state.role !== "admin") {
+        showToast("تسجيل الدفعات متاح لصلاحية المشرف / الإدارة");
+        return;
+      }
+      const id = document.getElementById("billSubscriberSelect").value;
+      const sub = state.subscribers.find(s => s.id === id);
+      const amt = Number(document.getElementById("paidAmountInput").value);
+      if (!sub || isNaN(amt) || amt <= 0) {
+        showToast("أدخل مبلغاً صحيحاً");
+        return;
+      }
+      sub.paid = Number(sub.paid) + amt;
+      document.getElementById("paidAmountInput").value = "";
+      saveState();
+      renderAll();
+      showToast("تم تسجيل الدفعة بنجاح");
+    }
+
+    function formatPhoneForShare(rawPhone) {
+      const digits = normalizeDigits(rawPhone || "").replace(/\D/g, "");
+      if (!digits) return "";
+      if (digits.length === 9 && digits.startsWith("7")) {
+        return "967" + digits;
+      }
+      return digits;
+    }
+
+    function buildInvoiceMessage(sub) {
+      const cons = getConsumption(sub);
+      const billed = Number(sub.billed || 0);
+      const paid = Number(sub.paid || 0);
+      const due = getDue(sub);
+
+      return [
+        `${state.projectName}`,
+        `كشف فاتورة المشترك: ${sub.name}`,
+        `رقم العداد: ${sub.meterNo} | القطاع: ${sub.sector}`,
+        `القراءة السابقة: ${sub.prevReading} م³ | الحالية: ${sub.currReading} م³`,
+        `الاستهلاك: ${cons} م³`,
+        `إجمالي المستحق: ${billed.toLocaleString()} ${state.currency}`,
+        `المدفوع: ${paid.toLocaleString()} ${state.currency}`,
+        `المتبقي: ${due.toLocaleString()} ${state.currency}`
+      ].join("\n");
+    }
+
+    function shareBillWhatsApp(subId) {
+      const sub = state.subscribers.find(s => s.id === subId);
+      if (!sub) return;
+
+      const msg = encodeURIComponent(buildInvoiceMessage(sub));
+      const waPhone = formatPhoneForShare(sub.phone);
+      const url = waPhone
+        ? `https://wa.me/${waPhone}?text=${msg}`
+        : `https://wa.me/?text=${msg}`;
+
+      window.open(url, "_blank");
+    }
+
+    function shareBillSms(subId) {
+      const sub = state.subscribers.find(s => s.id === subId);
+      if (!sub) return;
+
+      const digits = normalizeDigits(sub.phone || "").replace(/\D/g, "");
+      const msg = encodeURIComponent(buildInvoiceMessage(sub));
+      const smsUrl = digits
+        ? `sms:${digits}?body=${msg}`
+        : `sms:?body=${msg}`;
+
+      window.location.href = smsUrl;
+    }
+
+    function renderBilling() {
+      document.getElementById("billingList").innerHTML = state.subscribers.map(s => {
+        const due = getDue(s);
+        let badgeClass = "badge-warn", statusText = "سداد جزئي";
+        if (due === 0 && s.billed > 0) { badgeClass = "badge-ok"; statusText = "مدفوع بالكامل"; }
+        else if (Number(s.paid) === 0 && s.billed > 0) { badgeClass = "badge-bad"; statusText = "متأخر"; }
+        const phoneTag = s.phone ? ` • 📞 ${s.phone}` : "";
+
+        return `
+          <div class="item-box">
+            <div class="item-top">
+              <span class="item-name">${s.name} (${s.meterNo})</span>
+              <span class="badge ${badgeClass}">${statusText}</span>
+            </div>
+            <div class="meta-line">
+              المستحق: <strong>${Number(s.billed).toLocaleString()}</strong> • المدفوع: <strong>${Number(s.paid).toLocaleString()}</strong> • المتبقي: <strong>${due.toLocaleString()} ${state.currency}</strong>${phoneTag}
+            </div>
+            <div class="share-actions">
+              <button type="button" class="btn-share-wa" onclick="shareBillWhatsApp('${s.id}')">💬 واتساب</button>
+              <button type="button" class="btn-share-sms" onclick="shareBillSms('${s.id}')">✉️ رسالة SMS</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function addOperation() {
+      const sector = document.getElementById("opSectorInput").value.trim() || "الخط العام";
+      const pumped = Number(document.getElementById("opPumpedInput").value);
+      const notes = document.getElementById("opNotesInput").value.trim() || "تشغيل اعتيادي";
+
+      if (isNaN(pumped) || pumped <= 0) {
+        showToast("أدخل كمية الضخ بالمتر المكعب");
+        return;
+      }
+
+      state.operations.unshift({
+        id: "O" + Date.now(),
+        date: "اليوم",
+        sector,
+        pumped,
+        notes
+      });
+
+      document.getElementById("opSectorInput").value = "";
+      document.getElementById("opPumpedInput").value = "";
+      document.getElementById("opNotesInput").value = "";
+      saveState();
+      renderAll();
+      showToast("تم تسجيل فترة الضخ");
+    }
+
+    function renderOps() {
+      const totalPumped = state.operations.reduce((acc, o) => acc + Number(o.pumped || 0), 0);
+      const totalCons = state.subscribers.reduce((acc, s) => acc + getConsumption(s), 0);
+      const diff = totalPumped - totalCons;
+
+      document.getElementById("lossAnalysisBox").innerHTML =
+        `إجمالي الضخ: <strong>${totalPumped} م³</strong> | إجمالي استهلاك العدادات: <strong>${totalCons} م³</strong> | الفرق التقديري: <strong>${diff} م³</strong>`;
+
+      document.getElementById("opsList").innerHTML = state.operations.map(o => `
+        <div class="item-box">
+          <div class="item-top">
+            <span class="item-name">${o.sector} — ${o.pumped} م³</span>
+            <span class="badge badge-ok">${o.date}</span>
+          </div>
+          <div class="meta-line">${o.notes}</div>
+        </div>
+      `).join("");
+    }
+
+    function addTicket() {
+      const sub = document.getElementById("ticketSubInput").value.trim() || "مشترك عام";
+      const type = document.getElementById("ticketTypeInput").value;
+      const desc = document.getElementById("ticketDescInput").value.trim() || "تم تسجيل البلاغ للمتابعة الميدانية";
+
+      state.tickets.unshift({
+        id: "T" + Date.now(),
+        sub,
+        type,
+        desc,
+        status: "جديد"
+      });
+
+      document.getElementById("ticketSubInput").value = "";
+      document.getElementById("ticketDescInput").value = "";
+      saveState();
+      renderAll();
+      showToast("تم إضافة البلاغ");
+    }
+
+    function cycleTicketStatus(id) {
+      const order = ["جديد", "قيد المعالجة", "منجز"];
+      const t = state.tickets.find(x => x.id === id);
+      if (!t) return;
+      const nextIdx = (order.indexOf(t.status) + 1) % order.length;
+      t.status = order[nextIdx];
+      saveState();
+      renderAll();
+      showToast("تم تحديث حالة البلاغ إلى: " + t.status);
+    }
+
+    function renderTickets() {
+      document.getElementById("ticketsList").innerHTML = state.tickets.map(t => {
+        const cls = t.status === "منجز" ? "badge-ok" : (t.status === "قيد المعالجة" ? "badge-warn" : "badge-bad");
+        return `
+          <div class="item-box">
+            <div class="item-top">
+              <span class="item-name">${t.sub} — ${t.type}</span>
+              <span class="badge ${cls}" style="cursor:pointer" onclick="cycleTicketStatus('${t.id}')">${t.status} ↻</span>
+            </div>
+            <div class="meta-line">${t.desc}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function changeRole() {
+      state.role = document.getElementById("roleSelect").value;
+      saveState();
+      renderRoleBadge();
+      showToast("تم تبديل الصلاحية");
+    }
+
+    function renderRoleBadge() {
+      const badge = document.getElementById("currentRoleBadge");
+      badge.textContent = state.role === "admin" ? "مشرف / إدارة" : "قارئ عداد / فني";
+      document.getElementById("roleSelect").value = state.role;
+      document.getElementById("projectNameSub").textContent = state.projectName + " • الإدارة الميدانية";
+      document.getElementById("projectNameInput").value = state.projectName;
+      document.getElementById("tariffInput").value = state.tariff;
+      document.getElementById("currencyInput").value = state.currency;
+    }
+
+    function saveSettings() {
+      state.projectName = document.getElementById("projectNameInput").value.trim() || "مشروع مياه عزلة بيت نصر";
+      state.tariff = Math.max(1, Number(document.getElementById("tariffInput").value) || 300);
+      state.currency = document.getElementById("currencyInput").value.trim() || "ريال";
+      saveState();
+      renderAll();
+      showToast("تم حفظ إعدادات المشروع");
+    }
+
+    function addSubscriber() {
+      const meterNo = document.getElementById("newMeterNo").value.trim();
+      const name = document.getElementById("newSubName").value.trim();
+      const phone = normalizeDigits(document.getElementById("newSubPhone").value.trim());
+      const sector = document.getElementById("newSubSector").value.trim() || "الخط العام";
+      const startR = Math.max(0, Number(document.getElementById("newSubStartReading").value) || 0);
+
+      if (!meterNo || !name) {
+        showToast("أدخل رقم العداد واسم المشترك");
+        return;
+      }
+
+      state.subscribers.push({
+        id: "S" + Date.now(),
+        meterNo,
+        name,
+        phone,
+        sector,
+        prevReading: startR,
+        currReading: startR,
+        billed: 0,
+        paid: 0,
+        active: true
+      });
+
+      document.getElementById("newMeterNo").value = "";
+      document.getElementById("newSubName").value = "";
+      document.getElementById("newSubPhone").value = "";
+      document.getElementById("newSubSector").value = "";
+      document.getElementById("newSubStartReading").value = "0";
+      saveState();
+      renderAll();
+      showToast("تمت إضافة المشترك بنجاح");
+    }
+
+    /* ==================== Excel Import & Export ==================== */
+    function normalizeDigits(val) {
+      if (val === null || val === undefined) return "";
+      const arabicNums = "٠١٢٣٤٥٦٧٨٩";
+      const persianNums = "۰۱۲۳۴۵۶۷۸۹";
+      return String(val)
+        .replace(/[٠-٩]/g, d => arabicNums.indexOf(d))
+        .replace(/[۰-۹]/g, d => persianNums.indexOf(d))
+        .trim();
+    }
+
+    function parseNum(val) {
+      if (val === null || val === undefined || val === "") return 0;
+      const cleaned = normalizeDigits(val).replace(/,/g, "").replace(/[^\d.-]/g, "");
+      const n = parseFloat(cleaned);
+      return isNaN(n) ? 0 : Math.round(n * 100) / 100;
+    }
+
+    function triggerImportExcel() {
+      if (typeof XLSX === "undefined") {
+        showToast("مكتبة الإكسل تتطلب اتصالاً بالإنترنت لأول مرة");
+        return;
+      }
+      const inp = document.getElementById("importExcelInput");
+      inp.value = "";
+      inp.click();
+    }
+
+    function importExcel(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const data = new Uint8Array(e.target.result);
+          const workbook = XLSX.read(data, { type: "array" });
+
+          let chosenSheetName = workbook.SheetNames[0];
+          for (const name of workbook.SheetNames) {
+            if (!name.includes("الخلاصة") && !name.includes("المالية")) {
+              chosenSheetName = name;
+              break;
+            }
+          }
+          const dataSheets = workbook.SheetNames.filter(n => !n.includes("الخلاصة") && !n.includes("المالية") && !n.includes("السنوية"));
+          if (dataSheets.length > 0) {
+            chosenSheetName = dataSheets[dataSheets.length - 1];
+          }
+
+          const sheet = workbook.Sheets[chosenSheetName];
+          const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: "" });
+
+          let headerIdx = -1;
+          for (let i = 0; i < Math.min(rows.length, 20); i++) {
+            const rowStr = rows[i].map(c => String(c)).join(" ");
+            if (rowStr.includes("اسم المشترك") || rowStr.includes("المشترك") || rowStr.includes("رقم العداد")) {
+              headerIdx = i;
+              break;
+            }
+          }
+
+          if (headerIdx === -1) {
+            showToast("لم يتم العثور على أعمدة المشتركين في ملف الإكسل");
+            return;
+          }
+
+          const headers = rows[headerIdx].map(h => String(h).trim());
+          const findCol = (keywords) => headers.findIndex(h => keywords.some(k => h.includes(k)));
+
+          const colName = findCol(["اسم المشترك", "المشترك", "الاسم"]);
+          const colMeter = findCol(["رقم العداد", "العداد"]);
+          const colPhone = findCol(["رقم الهاتف", "الهاتف", "الجوال", "التلفون", "موبايل", "تلفون"]);
+          const colSector = findCol(["العنوان", "القطاع", "الحارة", "المنطقة", "القرية"]);
+          const colPrev = findCol(["السابقة", "القراءة السابقة"]);
+          const colCurr = findCol(["الحالية", "القراءة الحالية"]);
+          const colTariff = findCol(["قيمة الوحدة", "سعر الوحدة", "التعرفة"]);
+          const colArrears = findCol(["المتاخرات", "المتأخرات"]);
+          const colNet = findCol(["الصافي", "إجمالي المبلغ", "المستحق"]);
+          const colPaid = findCol(["المحصل", "المدفوع", "المسدد"]);
+
+          const importedSubs = [];
+          let detectedTariff = state.tariff;
+
+          for (let r = headerIdx + 1; r < rows.length; r++) {
+            const row = rows[r];
+            if (!row || row.length === 0) continue;
+
+            const rawName = colName !== -1 ? String(row[colName] || "").trim() : "";
+            const rawMeter = colMeter !== -1 ? normalizeDigits(row[colMeter]) : "";
+
+            if (!rawName && !rawMeter) continue;
+            if (rawName.includes("الإجمالي") || rawName.includes("المجموع") || rawName.includes("الاجمالي")) continue;
+
+            const name = rawName || ("مشترك " + (importedSubs.length + 1));
+            const meterNo = rawMeter || ("M-" + (100 + importedSubs.length + 1));
+            const phone = colPhone !== -1 ? normalizeDigits(row[colPhone]) : "";
+            const sector = (colSector !== -1 && String(row[colSector]).trim()) ? String(row[colSector]).trim() : "عزلة بيت نصر";
+            const prevReading = colPrev !== -1 ? parseNum(row[colPrev]) : 0;
+            const currReading = colCurr !== -1 ? parseNum(row[colCurr]) : prevReading;
+
+            if (colTariff !== -1) {
+              const tVal = parseNum(row[colTariff]);
+              if (tVal > 0) detectedTariff = tVal;
+            }
+
+            const arrears = colArrears !== -1 ? parseNum(row[colArrears]) : 0;
+            const netBill = colNet !== -1 ? parseNum(row[colNet]) : (Math.max(0, currReading - prevReading) * detectedTariff + arrears);
+            const paid = colPaid !== -1 ? parseNum(row[colPaid]) : 0;
+
+            importedSubs.push({
+              id: "S" + Date.now() + "_" + r,
+              meterNo,
+              name,
+              phone,
+              sector,
+              prevReading,
+              currReading,
+              billed: Math.max(0, netBill),
+              paid: Math.max(0, paid),
+              active: true
+            });
+          }
+
+          if (importedSubs.length === 0) {
+            showToast("لم يتم استخراج أي سجلات صالحة من الورقة");
+            return;
+          }
+
+          state.subscribers = importedSubs;
+          state.tariff = detectedTariff;
+          saveState();
+          renderAll();
+          showToast(`تم استيراد ${importedSubs.length} مشترك من ورقة "${chosenSheetName}"`);
+        } catch (err) {
+          console.error(err);
+          showToast("حدث خطأ أثناء قراءة ملف الإكسل");
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    function exportExcel() {
+      if (typeof XLSX === "undefined") {
+        showToast("مكتبة الإكسل تتطلب اتصالاً بالإنترنت لأول مرة");
+        return;
+      }
+
+      const headers = [
+        "م",
+        "اسم المشترك",
+        "رقم العداد",
+        "رقم الهاتف",
+        "العنوان / القطاع",
+        "القراءة السابقة",
+        "القراءة الحالية",
+        "فارق القراءة",
+        "قيمة الوحدة",
+        "قيمة المياه",
+        "إجمالي المستحق",
+        "إجمالي المحصل فعلاً",
+        "إجمالي المتأخرات"
+      ];
+
+      const rows = state.subscribers.map((s, idx) => {
+        const cons = getConsumption(s);
+        const waterVal = cons * Number(state.tariff);
+        const billed = Number(s.billed || 0);
+        const paid = Number(s.paid || 0);
+        const due = getDue(s);
+        return [
+          idx + 1,
+          s.name,
+          s.meterNo,
+          s.phone || "",
+          s.sector,
+          Number(s.prevReading),
+          Number(s.currReading),
+          cons,
+          Number(state.tariff),
+          waterVal,
+          billed,
+          paid,
+          due
+        ];
+      });
+
+      const wsData = [
+        [state.projectName + " - كشف المشتركين والفواتير"],
+        [],
+        headers,
+        ...rows
+      ];
+
+      const ws = XLSX.utils.aoa_to_sheet(wsData);
+      ws["!dir"] = "rtl";
+      ws["!cols"] = [
+        { wch: 5 },
+        { wch: 24 },
+        { wch: 14 },
+        { wch: 16 },
+        { wch: 18 },
+        { wch: 14 },
+        { wch: 14 },
+        { wch: 12 },
+        { wch: 12 },
+        { wch: 14 },
+        { wch: 15 },
+        { wch: 16 },
+        { wch: 16 }
+      ];
+
+      const wb = XLSX.utils.book_new();
+      wb.Workbook = { Views: [{ RTL: true }] };
+      XLSX.utils.book_append_sheet(wb, ws, "كشف المشتركين");
+      XLSX.writeFile(wb, "كشف_مشروع_مياه_عزلة_بيت_نصر.xlsx");
+      showToast("تم تصدير ملف الإكسل متضمناً أرقام الهاتف");
+    }
+
+    /* ==================== JSON Backup ==================== */
+    function exportJson() {
+      const jsonText = JSON.stringify(state, null, 2);
+      const fileName = "water-project-backup.json";
+
+      if (window.AndroidBridge && typeof window.AndroidBridge.saveJsonFile === "function") {
+        window.AndroidBridge.saveJsonFile(fileName, jsonText);
+        return;
+      }
+
+      const blob = new Blob([jsonText], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = fileName;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("تم تصدير النسخة الاحتياطية");
+    }
+
+    function triggerImportJson() {
+      const inp = document.getElementById("importJsonInput");
+      inp.value = "";
+      inp.click();
+    }
+
+    function importJson(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed || !Array.isArray(parsed.subscribers) || !Array.isArray(parsed.operations) || !Array.isArray(parsed.tickets)) {
+            showToast("ملف JSON غير صالح أو لا يطابق بنية المشروع");
+            return;
+          }
+          state = {
+            role: parsed.role || "admin",
+            projectName: parsed.projectName || DEFAULT_STATE.projectName,
+            tariff: Number(parsed.tariff) || DEFAULT_STATE.tariff,
+            currency: parsed.currency || DEFAULT_STATE.currency,
+            subscribers: parsed.subscribers.map(s => ({ phone: "", ...s })),
+            operations: parsed.operations,
+            tickets: parsed.tickets
+          };
+          saveState();
+          renderAll();
+          showToast("تمت استعادة النسخة الاحتياطية بنجاح");
+        } catch (err) {
+          showToast("تعذر قراءة الملف: تأكد أنه بصيغة JSON صحيحة");
+        }
+      };
+      reader.readAsText(file, "utf-8");
+    }
+
+    function resetDemoData() {
+      state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      saveState();
+      renderAll();
+      showToast("تمت استعادة البيانات الافتراضية");
+    }
+
+    function renderAll() {
+      renderRoleBadge();
+      renderHome();
+      populateSelects();
+      renderMeters();
+      renderBilling();
+      renderOps();
+      renderTickets();
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
